@@ -106,3 +106,12 @@ def test_production_requires_non_default_secrets(tmp_path, monkeypatch):
 
     with pytest.raises(RuntimeError):
         create_app()
+
+
+@pytest.mark.parametrize('origin', ['http://localhost', 'http://localhost:5000', 'http://localhost:8080'])
+def test_default_cors_origins_cover_documented_dev_setup(isolated_env, monkeypatch, origin):
+    monkeypatch.delenv('CORS_ORIGINS', raising=False)
+    monkeypatch.setattr('app.load_dotenv', lambda: None)
+    client = create_app().test_client()
+    response = client.get('/api/external/health', headers={'Origin': origin})
+    assert response.headers['Access-Control-Allow-Origin'] == origin

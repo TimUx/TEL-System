@@ -360,13 +360,21 @@ Mit Coverage:
 pytest --cov=backend --cov-report=term-missing
 ```
 
+Frontend-Tests (Playwright, ohne laufenden Stack):
+
+```bash
+npm ci
+npx playwright install chromium
+npm run test:frontend
+```
+
 ### Tests in CI
 
 Eine GitHub-Actions-Pipeline ist enthalten:
 
 - Datei: `.github/workflows/tests.yml`
 - Trigger: Push + Pull Request
-- Ablauf: Dependencies installieren, anschließend `pytest -q` ausführen
+- Ablauf: `pytest -q` (Backend) und `npm run test:frontend` (Frontend)
 
 ## Architektur
 

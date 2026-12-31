@@ -1,7 +1,7 @@
 let map;
 let markers = {};
 let dashboardData = { assignments: [], vehicles: [], operation: null };
-const { buildVehicleAssignmentOverview, getVehicleAssignments } = window.vehicleAssignmentUtils;
+const { buildDisplaySignature, buildVehicleAssignmentOverview, getVehicleAssignments } = window.vehicleAssignmentUtils;
 const { getAssignmentStatusLabel, getVehicleStatusLabel } = window.statusUtils;
 const e = escapeHtml;
 const selectedAssignmentId = Number(new URLSearchParams(window.location.search).get('assignment') || 0);
@@ -36,6 +36,7 @@ async function updateMap() {
     try {
         dashboardData.operation = await api.getActiveOperation();
         if (!dashboardData.operation) {
+            lastMapSignature = '';
             clearMarkers();
             updateSidebars();
             byId('selectedAssignmentInfo').textContent = 'Keine aktive Einsatzlage';
@@ -43,11 +44,7 @@ async function updateMap() {
         }
         dashboardData.assignments = await api.getAssignments();
         dashboardData.vehicles = await api.getVehicles();
-        const signature = JSON.stringify({
-            operation: dashboardData.operation?.id || null,
-            assignments: dashboardData.assignments.map((assignment) => [assignment.id, assignment.status, assignment.latitude, assignment.longitude, assignment.vehicle_count]),
-            vehicles: dashboardData.vehicles.map((vehicle) => [vehicle.id, vehicle.status, vehicle.location_id]),
-        });
+        const signature = buildDisplaySignature(dashboardData);
         if (signature === lastMapSignature) return;
         lastMapSignature = signature;
         clearMarkers();

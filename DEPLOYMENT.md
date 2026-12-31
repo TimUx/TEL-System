@@ -110,6 +110,7 @@ docker compose -f docker-compose.prod.yml exec -T db \
 ## 9. Wichtige Betriebsregeln
 
 - ohne gesetzten `INTERNAL_API_KEY` sind schreibende interne Endpunkte nicht nutzbar
+- die Weboberfläche fragt den `INTERNAL_API_KEY` beim ersten Schreibzugriff je Browser ab und speichert ihn im `localStorage`; nach einer Schlüsselrotation fragt sie erneut
 - Produktivstart mit Default-Secrets schlägt absichtlich fehl
 - PDF-Uploads liegen außerhalb des statischen Frontends in `/app/uploads`
 - für bestehende Alt-Datenbanken sollten Änderungen zuerst in einer Staging-Umgebung geprüft werden
