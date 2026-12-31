@@ -44,7 +44,17 @@
         };
     }
 
+    // Change detection for polling views: must cover every field that map.js and dashboard.js render.
+    function buildDisplaySignature({ operation, assignments, vehicles }) {
+        return JSON.stringify({
+            operation: operation?.id || null,
+            assignments: assignments.map((a) => [a.id, a.number, a.title, a.location_address, a.status, a.latitude, a.longitude, a.vehicle_ids, a.vehicles]),
+            vehicles: vehicles.map((v) => [v.id, v.callsign, v.vehicle_type, v.crew_count, v.status, v.location_id, v.location_name])
+        });
+    }
+
     window.vehicleAssignmentUtils = {
+        buildDisplaySignature,
         DEPLOYED_STATUSES,
         UNAVAILABLE_STATUSES,
         getVehicleAssignments,

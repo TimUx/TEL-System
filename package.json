@@ -5,6 +5,7 @@
   "description": "TEL-System automation and screenshot tooling",
   "type": "commonjs",
   "scripts": {
+    "test:frontend": "playwright test tests/frontend.spec.js",
     "test:screenshots": "playwright test tests/screenshots.spec.js"
   },
   "devDependencies": {

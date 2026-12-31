@@ -7,6 +7,7 @@ Dieser Guide beschreibt die tägliche Bedienung des TEL-Systems für Disposition
 1. Anwendung im Browser öffnen (`http://localhost:5000` oder produktive URL).
 2. Falls noch keine aktive Lage besteht: **Neue Einsatzlage** klicken.
 3. Titel und optional Beschreibung eintragen, dann **Erstellen**.
+4. Beim ersten Speichern in einem Browser den internen API-Schlüssel eingeben (erhältlich bei der Administration).
 
 ![Hauptseite mit Auftragsverwaltung](screenshots/01-hauptseite-auftraege.png)
 

@@ -1,5 +1,5 @@
 let dashboardData = { assignments: [], vehicles: [], operation: null };
-const { buildVehicleAssignmentOverview } = window.vehicleAssignmentUtils;
+const { buildDisplaySignature, buildVehicleAssignmentOverview } = window.vehicleAssignmentUtils;
 const { getAssignmentStatusLabel, getAssignmentStatusClass, getVehicleStatusLabel, getVehicleStatusClass } = window.statusUtils;
 const e = escapeHtml;
 let dashboardUpdateInFlight = false;
@@ -25,11 +25,7 @@ async function updateDashboard() {
         }
         dashboardData.assignments = await api.getAssignments();
         dashboardData.vehicles = await api.getVehicles();
-        const signature = JSON.stringify({
-            operation: dashboardData.operation?.id || null,
-            assignments: dashboardData.assignments.map((assignment) => [assignment.id, assignment.status, assignment.vehicle_count]),
-            vehicles: dashboardData.vehicles.map((vehicle) => [vehicle.id, vehicle.status, vehicle.location_id]),
-        });
+        const signature = buildDisplaySignature(dashboardData);
         if (signature === lastDashboardSignature) return;
         lastDashboardSignature = signature;
         updateStatistics();

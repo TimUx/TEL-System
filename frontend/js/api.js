@@ -1,8 +1,56 @@
 const API_BASE = '/api';
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
+const INTERNAL_API_KEY_STORAGE = 'TEL_INTERNAL_API_KEY';
+let internalApiKeyPrompt = null;
 
 function getInternalApiKey() {
-    return localStorage.getItem('TEL_INTERNAL_API_KEY');
+    return localStorage.getItem(INTERNAL_API_KEY_STORAGE);
+}
+
+function showInternalApiKeyDialog(wasRejected) {
+    return new Promise((resolve) => {
+        const dialog = document.createElement('dialog');
+        dialog.id = 'internalApiKeyDialog';
+        dialog.className = 'api-key-dialog';
+        dialog.innerHTML = `
+            <form>
+                <h2>Schreibzugriff freischalten</h2>
+                <p>Zum Ändern von Daten wird der interne API-Schlüssel (<code>INTERNAL_API_KEY</code>) benötigt. Er wird in diesem Browser gespeichert.</p>
+                ${wasRejected ? '<p class="error-banner" role="alert">Der gespeicherte Schlüssel wurde abgelehnt.</p>' : ''}
+                <div class="form-group">
+                    <label for="internalApiKeyInput">Interner API-Schlüssel</label>
+                    <input type="password" id="internalApiKeyInput" autocomplete="off" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Speichern</button>
+                <button type="button" class="btn btn-secondary" data-cancel>Abbrechen</button>
+            </form>`;
+        dialog.querySelector('form').addEventListener('submit', (event) => {
+            event.preventDefault();
+            const key = dialog.querySelector('input').value.trim();
+            if (key) dialog.close(key);
+        });
+        dialog.querySelector('[data-cancel]').addEventListener('click', () => dialog.close(''));
+        dialog.addEventListener('close', () => {
+            dialog.remove();
+            resolve(dialog.returnValue || null);
+        });
+        document.body.appendChild(dialog);
+        dialog.showModal();
+    });
+}
+
+// Resolves to true when a key other than the rejected one is available for a retry.
+async function requestInternalApiKey(rejectedKey) {
+    if (getInternalApiKey() !== rejectedKey) return true;
+    if (!internalApiKeyPrompt) {
+        internalApiKeyPrompt = showInternalApiKeyDialog(Boolean(rejectedKey)).then((key) => {
+            if (key) localStorage.setItem(INTERNAL_API_KEY_STORAGE, key);
+            return Boolean(key);
+        }).finally(() => {
+            internalApiKeyPrompt = null;
+        });
+    }
+    return internalApiKeyPrompt;
 }
 
 function buildHeaders(baseHeaders = {}) {
@@ -25,6 +73,7 @@ function extractErrorMessage(payload, response) {
 }
 
 async function requestJson(url, options = {}) {
+    const usedKey = getInternalApiKey();
     const response = await fetch(url, {
         ...options,
         headers: buildHeaders(options.headers || {})
@@ -34,6 +83,10 @@ async function requestJson(url, options = {}) {
     const payload = contentType.includes('application/json')
         ? await response.json()
         : await response.text();
+
+    if (response.status === 401 && payload?.error?.code === 'unauthorized' && await requestInternalApiKey(usedKey)) {
+        return requestJson(url, options);
+    }
 
     if (!response.ok) {
         throw new Error(extractErrorMessage(payload, response));
